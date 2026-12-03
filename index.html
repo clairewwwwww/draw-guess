@@ -148,7 +148,7 @@ form.say input{flex:1}
   <form class="say" id="say"><input id="msg" maxlength="60" data-tp="inputPh" autocomplete="off" enterkeyhint="send"><button class="go" data-t="send"></button></form>
 </section>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.15.1/dist/mqtt.min.js"></script>
 <script>
 {
 /* ---------- language ---------- */
@@ -160,7 +160,7 @@ zh:{title:'你画我猜 <b>×</b> Draw',tagline:'同一个词有中文也有英�
  finalRank:'最终排名',again:'再来一局',waitAgain:'等房主开新一局…',inputPh:'输入中文或英文答案…',send:'发送',thin:'细',mid:'中',thick:'粗',eraser:'橡皮',undo:'撤销',clear:'清空',color:'颜色',
  inRoom:n=>`${n} 人在房间`,gameOver:'游戏结束',roundOf:(r,R,n)=>`第 ${r}/${R} 轮 · ${n} 在画`,youDraw:'你来画：',youDrawing:'你来画…',youGot:'你猜对了！看别人猜',mask:(n,z)=>`英文 ${n} 个字母 · 中文 ${z} 个字`,yourTurn:'轮到你画了！',
  me:'我',host:'房主',player:'玩家',sep:'、',
- sys_find:'正在找房间…',sys_nohost:'还没收到房主的消息：检查房间号，或者让房主保持页面打开。',sys_lost:'和房主断开连接了。房主离开的话，需要重新开房间。',sys_newhost:'原房主离开了，你现在是房主',
+ sys_find:'正在找房间…',sys_nohost:'还没收到房主的消息：检查房间号，或者让房主保持页面打开。',sys_lost:'网络断了，正在重连…',sys_newhost:'原房主离开了，你现在是房主',
  sys_join:n=>`${n} 加入了`,sys_drleft:'画画的人离开了，跳过',ok:(n,p)=>`${n} 猜对了！+${p}`},
 en:{title:'Draw <b>&amp;</b> Guess',tagline:'Every word has a Chinese and an English answer. Guess right in either language to score.',nameLbl:'Your name',namePh:'e.g. Claire',create:'Create a room',codeLbl:"Or enter a friend's room code",join:'Join',
  homeNote:'Friends open the same link and enter your room code to play. Best with 3+ people.',errName:'Enter a name first',errCode:'Room codes are 4 letters',connecting:'Connecting…',notFound:"Room not found. Check the code and make sure the host's page is open",netErr:"Couldn't connect. Check your network and try again",peerFail:"The multiplayer library didn't load. Check your connection and refresh.",
@@ -169,7 +169,7 @@ en:{title:'Draw <b>&amp;</b> Guess',tagline:'Every word has a Chinese and an Eng
  finalRank:'Final ranking',again:'Play again',waitAgain:'Waiting for the host to start a new game…',inputPh:'Type your guess in Chinese or English…',send:'Send',thin:'Thin',mid:'Mid',thick:'Thick',eraser:'Eraser',undo:'Undo',clear:'Clear',color:'Colour',
  inRoom:n=>`${n} in the room`,gameOver:'Game over',roundOf:(r,R,n)=>`Round ${r}/${R} · ${n} is drawing`,youDraw:'Draw: ',youDrawing:'Your turn to draw…',youGot:'You got it! Watch the others',mask:(n,z)=>`English ${n} letters · Chinese ${z} chars`,yourTurn:"It's your turn to draw!",
  me:'me',host:'host',player:'Player',sep:', ',
- sys_find:'Looking for the room…',sys_nohost:"No reply from the host yet. Check the code, or ask the host to keep the page open.",sys_lost:'Disconnected from the host. If the host left, start a new room.',sys_newhost:'The host left, so you are the host now',
+ sys_find:'Looking for the room…',sys_nohost:"No reply from the host yet. Check the code, or ask the host to keep the page open.",sys_lost:'Connection dropped, reconnecting…',sys_newhost:'The host left, so you are the host now',
  sys_join:n=>`${n} joined`,sys_drleft:'The drawer left, skipping',ok:(n,p)=>`${n} guessed it! +${p}`}};
 let LANG='zh';try{LANG=localStorage.getItem('dg-lang')||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en')}catch(e){}
 const t=(k,...a)=>{const v=TX[LANG][k];return typeof v==='function'?v(...a):v};
@@ -194,56 +194,46 @@ const isMatch=(g,w)=>{g=norm(g);if(!g||!w)return false;if(w.zh.some(z=>norm(z)==
 const COLORS=['#1d1a2f','#ff5a36','#ffb000','#11a36a','#2b6bff','#8a4dff','#ff6fb5','#8b5a2b','#9aa0a6'];
 const SIZES=[4,10,22];
 
-let room=typeof Peer==='function'?{}:null,R=null,me=null,myName='',code='',S=null,H=null,myWord=null,myChoices=null,localEnd=0,lastTurn=-1;
-let strokes=[],tool={c:COLORS[0],w:10,er:false},cur=null,pend=[],sid=0,lastSend=0,meWait=[];
+let room=typeof mqtt==='object'||typeof mqtt==='function'?{}:null,R=null,me=null,myName='',code='',S=null,H=null,myWord=null,myChoices=null,localEnd=0,lastTurn=-1;
+let joinedAt=0,strokes=[],tool={c:COLORS[0],w:10,er:false},cur=null,pend=[],sid=0,lastSend=0,meWait=[];
 try{$('#nm').value=localStorage.getItem('dg-name')||''}catch(e){}
 if(!room)$('#mk').disabled=$('#jn').disabled=true;
 
-/* ---------- peer-to-peer room (PeerJS / WebRTC); the host's phone relays everything ---------- */
-function makeRoom(code,isHostRoom){
+/* ---------- relay room over a public MQTT broker (works across any network) ---------- */
+const BROKER='wss://broker.emqx.io:8084/mqtt';
+function makeRoom(code){
   return new Promise((res,rej)=>{
-    const hs={},ph=[],conns=new Map();let list=[],myId=null,pres={},closed=false,done=false;
+    const base='clairew-drawguess/v1/'+code.toLowerCase()+'/';
+    const myId=Math.random().toString(36).slice(2,10);
+    const hs={},ph=[],seen=new Map();let pres={},list=[],done=false,closed=false,warned=false;
     const fire=(topic,data,from)=>{(hs[topic]||[]).slice().forEach(f=>{try{f({topic,data,peer:from,sameTab:from===myId,isMe:from===myId,kind:'viewer'})}catch(e){console.error(e)}})};
-    const setList=nl=>{const old=new Set(list.map(p=>p.peer)),nw=new Set(nl.map(p=>p.peer));
-      const peers=nl.map(p=>({peer:p.peer,presence:p.presence||{},sameTab:p.peer===myId,isMe:p.peer===myId,kind:'viewer'}));
-      const ch={peers,joined:peers.filter(p=>!old.has(p.peer)),left:list.filter(p=>!nw.has(p.peer)),updated:[]};
-      list=peers;ph.forEach(f=>f(ch))};
+    const recompute=()=>{const now=Date.now();seen.set(myId,{p:{...pres},at:now});
+      for(const [id,v] of seen)if(now-v.at>10000)seen.delete(id);
+      const old=new Map(list.map(p=>[p.peer,p]));
+      const peers=[...seen.entries()].map(([id,v])=>{const o=old.get(id),js=JSON.stringify(v.p);return o&&o._js===js?o:{peer:id,presence:v.p,_js:js,sameTab:id===myId,isMe:id===myId,kind:'viewer'}});
+      const nw=new Set(peers.map(p=>p.peer));
+      const ch={peers,joined:peers.filter(p=>!old.has(p.peer)),left:list.filter(p=>!nw.has(p.peer)),updated:peers.filter(p=>old.has(p.peer)&&old.get(p.peer)!==p)};
+      list=peers;if(ch.joined.length||ch.left.length||ch.updated.length)ph.forEach(f=>f(ch))};
+    const touch=id=>{const v=seen.get(id);if(v)v.at=Date.now();else{seen.set(id,{p:{},at:Date.now()});recompute()}};
+    const client=mqtt.connect(BROKER,{clientId:'dg_'+myId,clean:true,keepalive:20,reconnectPeriod:2000,connectTimeout:10000,
+      will:{topic:base+'h',payload:JSON.stringify({id:myId,bye:1}),qos:0,retain:false}});
+    const hb=()=>{if(client.connected)client.publish(base+'h',JSON.stringify({id:myId,p:pres}))};
     const api={onClose:null,
-      emit(){return Promise.resolve()},presence(){return Promise.resolve()},
-      on(tp,f){(hs[tp]=hs[tp]||[]).push(f);return()=>{}},
-      onPeers(f){ph.push(f);if(list.length)setTimeout(()=>f({peers:list,joined:list,left:[],updated:[]}));return()=>{}},
-      leave(){closed=true;try{peer.destroy()}catch(e){}return Promise.resolve()}};
-    const lost=()=>{if(!closed&&done&&api.onClose)api.onClose()};
-    const peer=isHostRoom?new Peer('bdg-'+code.toLowerCase()):new Peer();
-    peer.on('error',e=>{if(!done){rej(new Error(e.type==='peer-unavailable'?'notfound':e.type==='unavailable-id'?'taken':'net'));try{peer.destroy()}catch(x){}}else if(e.type!=='peer-unavailable')lost()});
-    peer.on('disconnected',()=>{if(!closed)try{peer.reconnect()}catch(e){}});
-    peer.on('open',id=>{myId=id;
-      if(isHostRoom){
-        const hostList=()=>[{peer:myId,presence:pres},...[...conns.values()].filter(c=>c.ready).map(c=>({peer:c.peer,presence:c.pres}))];
-        const bcast=m=>conns.forEach(c=>{if(c.ready)try{c.conn.send(m)}catch(e){}});
-        const push=()=>{const l=hostList();setList(l);bcast({k:'l',l})};
-        api.emit=(tp,d)=>{fire(tp,d,myId);bcast({k:'m',t:tp,d,p:myId});return Promise.resolve()};
-        api.presence=p=>{Object.assign(pres,p);push();return Promise.resolve()};
-        peer.on('connection',conn=>{const c={conn,peer:conn.peer,ready:false,pres:{}};conns.set(conn.peer,c);
-          conn.on('open',()=>{c.ready=true;push()});
-          conn.on('data',m=>{if(!m||typeof m!=='object')return;
-            if(m.k==='e'&&typeof m.t==='string'){fire(m.t,m.d,conn.peer);bcast({k:'m',t:m.t,d:m.d,p:conn.peer})}
-            else if(m.k==='p'&&m.d&&typeof m.d==='object'){c.pres=Object.assign(c.pres,m.d);push()}});
-          const gone=()=>{if(conns.delete(conn.peer))push()};conn.on('close',gone);conn.on('error',gone)});
-        setList(hostList());done=true;res(api);
-      }else{
-        const conn=peer.connect('bdg-'+code.toLowerCase(),{reliable:true});
-        const to=setTimeout(()=>{if(!done){rej(new Error('notfound'));try{peer.destroy()}catch(e){}}},9000);
-        conn.on('open',()=>{clearTimeout(to);
-          api.emit=(tp,d)=>{try{conn.send({k:'e',t:tp,d})}catch(e){}return Promise.resolve()};
-          api.presence=p=>{Object.assign(pres,p);try{conn.send({k:'p',d:pres})}catch(e){}return Promise.resolve()};
-          done=true;res(api)});
-        conn.on('data',m=>{if(!m||typeof m!=='object')return;if(m.k==='m')fire(m.t,m.d,m.p);else if(m.k==='l'&&Array.isArray(m.l))setList(m.l)});
-        conn.on('close',lost);conn.on('error',lost);
-      }});
+      emit(t,d){if(client.connected)client.publish(base+'m',JSON.stringify({t,d,p:myId}));return Promise.resolve()},
+      presence(p){Object.assign(pres,p);hb();recompute();return Promise.resolve()},
+      on(t,f){(hs[t]=hs[t]||[]).push(f);return()=>{}},
+      onPeers(f){ph.push(f);setTimeout(()=>f({peers:list,joined:list,left:[],updated:[]}));return()=>{}},
+      leave(){closed=true;try{client.publish(base+'h',JSON.stringify({id:myId,bye:1}));client.end()}catch(e){}return Promise.resolve()}};
+    const to=setTimeout(()=>{if(!done){closed=true;try{client.end(true)}catch(e){}rej(new Error('net'))}},12000);
+    client.on('connect',()=>{warned=false;client.subscribe(base+'#',{qos:0},err=>{if(err||done){hb();return}done=true;clearTimeout(to);recompute();hb();res(api)})});
+    client.on('message',(topic,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}if(!m||typeof m!=='object')return;
+      const sub=topic.slice(base.length);
+      if(sub==='h'&&typeof m.id==='string'&&m.id!==myId){if(m.bye)seen.delete(m.id);else seen.set(m.id,{p:m.p&&typeof m.p==='object'?m.p:{},at:Date.now()});recompute()}
+      else if(sub==='m'&&typeof m.p==='string'&&typeof m.t==='string'){if(m.p!==myId)touch(m.p);fire(m.t,m.d,m.p)}});
+    client.on('offline',()=>{if(done&&!closed&&!warned&&api.onClose){warned=true;api.onClose()}});
+    setInterval(()=>{if(!closed){hb();recompute()}},3000);
   });
 }
-
 /* ---------- home ---------- */
 function getName(){const n=$('#nm').value.trim().slice(0,12);if(!n){$('#herr').textContent=t('errName');return null}try{localStorage.setItem('dg-name',n)}catch(e){}return n}
 $('#mk').onclick=()=>{const n=getName();if(!n)return;enter(n,null,true)};
@@ -251,16 +241,11 @@ $('#jn').onclick=()=>{const n=getName();if(!n)return;const c=$('#cd').value.trim
 
 async function enter(n,c,creating){
   if(!room)return;$('#herr').textContent=t('connecting');$('#mk').disabled=$('#jn').disabled=true;
-  const A='ABCDEFGHJKLMNPQRSTUVWXYZ';
-  for(let tries=0;;tries++){
-    if(creating)c=Array.from({length:4},()=>A[Math.random()*A.length|0]).join('');
-    try{R=await makeRoom(c,creating);break}
-    catch(e){if(creating&&e.message==='taken'&&tries<4)continue;
-      $('#herr').textContent=e.message==='notfound'?t('notFound'):t('netErr');
-      $('#mk').disabled=$('#jn').disabled=false;return}}
+  if(creating){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';c=Array.from({length:4},()=>A[Math.random()*A.length|0]).join('')}
+  try{R=await makeRoom(c)}catch(e){$('#herr').textContent=t('netErr');$('#mk').disabled=$('#jn').disabled=false;return}
   $('#mk').disabled=$('#jn').disabled=false;
   R.onClose=()=>sys(t('sys_lost'));
-  myName=n;code=c;$('#herr').textContent='';
+  myName=n;code=c;joinedAt=Date.now();$('#herr').textContent='';
   R.presence({name:n});
   R.on('st',onState);R.on('dr',onDraw);R.on('gs',onGuess);R.on('ch',onChat);R.on('sc',onSecret);R.on('ctl',onCtl);
   R.onPeers(onPeers);
@@ -281,8 +266,14 @@ function chat(d){R&&R.emit('ch',d).catch(()=>{})}
 
 function onPeers(ch){
   for(const p of ch.peers)if(p.sameTab&&!me){me=p.peer;meWait.splice(0).forEach(f=>f())}
-  if(!S||!isHost())return;
+  if(!S)return;
   const here=new Set(ch.peers.map(p=>p.peer));
+  if(!isHost()&&!here.has(S.host)&&Date.now()-joinedAt>12000){
+    const nx=S.players.find(p=>here.has(p.id));
+    if(nx&&nx.id===me){S.host=me;H={drawn:[],used:[]};sys(t('sys_newhost'));S.players=S.players.filter(p=>here.has(p.id));
+      if(['choose','draw','reveal'].includes(S.phase))nextTurn();else send()}
+    return}
+  if(!isHost())return;
   let dirty=false;
   for(const p of ch.peers){const pl=S.players.find(x=>x.id===p.peer);
     if(!pl){const named=!!p.presence.name;S.players.push({id:p.peer,name:peerName(p),score:0,a:named||p.peer===me});if(named&&p.peer!==me)chat({k:'sys',c:'join',a:[peerName(p)]});dirty=true}
