@@ -28,6 +28,22 @@ input,select,textarea{min-height:44px;font-size:16px;border:2.5px solid var(--li
 [hidden]{display:none!important}
 button,select,.tools,.players{touch-action:manipulation}
 .board,.tools{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(20,16,40,.55);display:grid;place-items:center;padding:16px}
+.sheet{width:min(560px,100%);max-height:min(88dvh,760px);display:flex;flex-direction:column;background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:0 8px 0 var(--line);overflow:hidden}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px}
+.shead h2{margin:0;font-size:26px}
+.tabs{display:flex;gap:8px;padding:0 18px 10px;border-bottom:2.5px dashed var(--mute)}
+.tabs button{min-height:40px;box-shadow:0 2px 0 var(--line);font-size:15px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.hbody{overflow-y:auto;padding:12px 18px 20px;font-size:15px;line-height:1.55}
+.hbody h3{font-size:17px;margin:16px 0 6px}
+.hbody h3:first-child{margin-top:4px}
+.hbody ul{margin:0;padding-inline-start:1.2em}.hbody li{margin:3px 0}
+.hrow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-bottom:1.5px dashed rgba(120,110,150,.35)}
+.hrow:last-child{border-bottom:0}
+.hic{width:44px;height:40px;border:2.5px solid var(--line);border-radius:12px;display:grid;place-items:center;background:var(--card)}
+.hic svg{width:22px;height:22px}.hic.txt{font-size:12px;font-weight:700}
+.hn{display:block;font-weight:700}
 .lang{position:absolute;top:14px;right:14px;min-height:36px;padding:0 12px;font-size:14px;box-shadow:0 2px 0 var(--line)}
 /* home */
 #home{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
@@ -91,6 +107,11 @@ button,select,.tools,.players{touch-action:manipulation}
 .tb.ic.stk::after{content:"";position:absolute;right:5px;bottom:5px;width:9px;height:2.5px;background:currentColor;transform:rotate(-35deg)}
 .tb.sz{width:42px;padding:0;display:grid;place-items:center}
 .sw{flex:none;width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;box-shadow:none;border:2.5px solid var(--line)}
+.trow.pal{display:grid;grid-template-columns:repeat(12,minmax(0,34px));gap:5px;justify-content:start}
+.trow.pal .sw{width:100%;height:auto;min-height:0;aspect-ratio:1}
+.cust{position:relative;display:block;cursor:pointer;background:conic-gradient(#e5383b,#ffc800,#11a36a,#2b6bff,#8a4dff,#e5383b)}
+.cust input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;min-height:0}
+.cust span{position:absolute;inset:22%;border-radius:50%;background:var(--cc,#40e0d0);border:1.5px solid #fff;pointer-events:none}
 .sw.on{outline:3px solid var(--blue);outline-offset:2px}
 .tb{flex:none;min-height:38px;padding:0 10px;font-size:14px;box-shadow:0 2px 0 var(--line)}
 .tb.on{background:var(--blue);color:#fff}
@@ -123,7 +144,7 @@ form.say input{flex:1}
  #game.lob .board{width:100%}
  .board::before,.board::after{width:38px;height:13px;top:-6px}
  .trow{gap:5px;flex-wrap:nowrap}
- .sw{width:30px;height:30px;min-height:30px}
+
  .tb{min-height:38px;padding:0 10px;font-size:13px}.tb.sz{width:40px}.tb.ic{width:44px}
  .players{gap:4px}.pl{font-size:13px;padding:2px 8px}
  .chat{font-size:14px;min-height:64px;padding:6px 8px}
@@ -131,7 +152,7 @@ form.say input{flex:1}
  .ov{padding:10px;gap:8px}.ov h2{font-size:22px}.big{font-size:32px}
  .choices button{font-size:16px;padding:0 12px}
 }
-@media(max-width:389px){.trow{gap:4px}.sw{width:28px;height:28px;min-height:28px}.tb{padding:0 8px;font-size:12px}.tb.ic{width:40px}}
+@media(max-width:389px){.trow{gap:4px}.trow.pal{gap:3px}.tb{padding:0 8px;font-size:12px}.tb.ic{width:40px}}
 /* ---- desktop / tablet layout ---- */
 @media(min-width:900px){
  #game{display:grid;max-width:1320px;padding:14px 24px 18px;gap:12px 20px;
@@ -163,7 +184,7 @@ form.say input{flex:1}
  #game.lob .board{width:58vw;max-width:none;align-self:stretch;min-height:0}
  .tools{grid-area:tools;flex-direction:row;flex-wrap:wrap;gap:4px 10px;padding:0;align-self:end;max-width:calc(62vw)}
  .tools[hidden]{display:none!important}
- .trow{gap:4px;flex-wrap:nowrap}.sw{width:26px;height:26px;min-height:26px}
+ .trow{gap:4px;flex-wrap:nowrap}.trow.pal{grid-template-columns:repeat(12,26px);gap:4px}
  .tb{min-height:32px;padding:0 8px;font-size:12px}.tb.ic{width:38px}.tb.ic svg{width:20px;height:20px}
  .bar .code{font-size:13px;padding:1px 7px}.bar .rnd{font-size:12px}.timer{min-width:32px;height:32px;font-size:15px}.xbtn{min-height:30px;font-size:12px;padding:0 8px}
  .ov{padding:8px;gap:6px}.ov h2{font-size:20px}.big{font-size:26px}.set{font-size:13px}.set select,.set textarea{min-height:34px}
@@ -196,9 +217,17 @@ form.say input{flex:1}
     <div class="row"><input id="cd" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off"><button id="jn" data-t="join"></button></div>
     <div class="err" id="herr"></div>
     <div class="note" id="hnote" data-t="homeNote"></div>
-    <div class="note" style="text-align:right;opacity:.7">v25</div>
+    <div class="row" style="justify-content:space-between;align-items:center"><button class="xbtn" id="helpBtn" data-t="helpBtn"></button><span class="note" style="margin:0;opacity:.7">v26</span></div>
   </div>
 </section>
+
+<div class="modal" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="shead"><h2 id="helpTitle" data-t="helpTitle"></h2><button class="xbtn" id="helpX" aria-label="Close">✕</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-tab="rules" data-t="tabRules"></button><button role="tab" data-tab="tools" data-t="tabTools"></button></div>
+    <div class="hbody" id="helpBody"></div>
+  </div>
+</div>
 
 <section id="game" hidden>
   <div class="bar">
@@ -241,23 +270,50 @@ form.say input{flex:1}
 const TX={
 zh:{title:'你画我猜 <b>×</b> Draw',tagline:'同一个词有中文也有英文，用哪种语言猜对都得分。',nameLbl:'你的名字',namePh:'比如 Claire',create:'创建房间',codeLbl:'或者输入朋友的房间号',join:'加入',
  homeNote:'朋友打开同一个网址，输入你的房间号就能一起玩。3 人以上更好玩。',errName:'先写个名字吧',errCode:'房间号是 4 个字母',connecting:'连接中…',notFound:'找不到这个房间：检查房间号，并确认房主页面开着',netErr:'连不上，检查网络后再试',peerFail:'联机组件没加载出来，检查网络后刷新。',
- quit:'离开',roomCode:'房间号',copy:'复制房间号',copied:'已复制',players:'玩家：',rounds:'轮数',secs:'每轮秒数',customPh:'自定义词（可选），每行一个：中文,english\n例如：奶茶,bubble tea',onlyCustom:'只用我的自定义词',
+ quit:'离开',helpBtn:'玩法介绍',helpTitle:'怎么玩',tabRules:'规则',tabTools:'工具',roomCode:'房间号',copy:'复制房间号',copied:'已复制',players:'玩家：',rounds:'轮数',secs:'每轮秒数',customPh:'自定义词（可选），每行一个：中文,english\n例如：奶茶,bubble tea',onlyCustom:'只用我的自定义词',
  start:'开始游戏',needTwo:'至少要 2 个人',waitHost:(r,s)=>`等房主开始…（${r} 轮，每轮 ${s} 秒）`,pickWord:'选一个词来画',choosing:n=>`${n} 正在选词…`,answerIs:'答案是',gotList:'猜对的：',nobody:'这次没人猜对',
- finalRank:'最终排名',again:'再来一局',waitAgain:'等房主开新一局…',inputPh:'输入中文或英文答案…',send:'发送',thin:'细',mid:'中',thick:'粗',eraser:'橡皮',erPx:'普通擦除',erStroke:'整条线删除',fill:'油漆桶',pen:'画笔',undo:'撤销',clear:'清空',color:'颜色',
+ finalRank:'最终排名',again:'再来一局',waitAgain:'等房主开新一局…',inputPh:'输入中文或英文答案…',send:'发送',thin:'细',mid:'中',thick:'粗',eraser:'橡皮',custom:'自定义颜色',erPx:'普通擦除',erStroke:'整条线删除',fill:'油漆桶',pen:'画笔',undo:'撤销',clear:'清空',color:'颜色',
  inRoom:n=>`${n} 人在房间`,gameOver:'游戏结束',roundOf:(r,R,n)=>`第 ${r}/${R} 轮 · ${n} 在画`,youDraw:'你来画：',youDrawing:'你来画…',youGot:'你猜对了！看别人猜',youGotShort:'你猜对了！',mask:n=>`${n} 个字母`,zhN:n=>`${n} 个汉字`,yourTurn:'轮到你画了！',
  me:'我',host:'房主',player:'玩家',sep:'、',
  sys_find:'正在找房间…',sys_nohost:'还没收到房主的消息：检查房间号，或者让房主保持页面打开。',sys_lost:'网络断了，正在重连…（这期间画的和发的消息别人收不到）',sys_back:'已重新连上',sys_newhost:'原房主离开了，你现在是房主',sys_stepdown:'已有别人在当房主，你改为普通玩家',
  sys_join:n=>`${n} 加入了`,sys_drleft:'画画的人离开了，跳过',sys_alone:'其他人都离开了，游戏结束',sys_ver:(n,a,b)=>`⚠️ ${n} 用的是 ${a}，你是 ${b}。版本不同会不同步，请大家关掉网页重新打开，确认版本号一样。`,oldVer:'旧版本',ok:(n,p)=>`${n} 猜对了！+${p}`,close:g=>`「${g}」很接近了！`},
 en:{title:'Draw <b>&amp;</b> Guess',tagline:'Every word has a Chinese and an English answer. Guess right in either language to score.',nameLbl:'Your name',namePh:'e.g. Claire',create:'Create a room',codeLbl:"Or enter a friend's room code",join:'Join',
  homeNote:'Friends open the same link and enter your room code to play. Best with 3+ people.',errName:'Enter a name first',errCode:'Room codes are 4 letters',connecting:'Connecting…',notFound:"Room not found. Check the code and make sure the host's page is open",netErr:"Couldn't connect. Check your network and try again",peerFail:"The multiplayer library didn't load. Check your connection and refresh.",
- quit:'Leave',roomCode:'Room code',copy:'Copy code',copied:'Copied',players:'Players: ',rounds:'Rounds',secs:'Seconds per turn',customPh:'Custom words (optional), one per line: 中文,english\ne.g. 奶茶,bubble tea',onlyCustom:'Only use my custom words',
+ quit:'Leave',helpBtn:'How to play',helpTitle:'How to play',tabRules:'Rules',tabTools:'Tools',roomCode:'Room code',copy:'Copy code',copied:'Copied',players:'Players: ',rounds:'Rounds',secs:'Seconds per turn',customPh:'Custom words (optional), one per line: 中文,english\ne.g. 奶茶,bubble tea',onlyCustom:'Only use my custom words',
  start:'Start game',needTwo:'Need at least 2 players',waitHost:(r,s)=>`Waiting for the host… (${r} rounds, ${s}s each)`,pickWord:'Pick a word to draw',choosing:n=>`${n} is picking a word…`,answerIs:'The answer was',gotList:'Guessed it: ',nobody:'Nobody got it this time',
- finalRank:'Final ranking',again:'Play again',waitAgain:'Waiting for the host to start a new game…',inputPh:'Type your guess in Chinese or English…',send:'Send',thin:'Thin',mid:'Mid',thick:'Thick',eraser:'Eraser',erPx:'Rub out',erStroke:'Delete whole line',fill:'Paint bucket',pen:'Pen',undo:'Undo',clear:'Clear',color:'Colour',
+ finalRank:'Final ranking',again:'Play again',waitAgain:'Waiting for the host to start a new game…',inputPh:'Type your guess in Chinese or English…',send:'Send',thin:'Thin',mid:'Mid',thick:'Thick',eraser:'Eraser',custom:'Custom colour',erPx:'Rub out',erStroke:'Delete whole line',fill:'Paint bucket',pen:'Pen',undo:'Undo',clear:'Clear',color:'Colour',
  inRoom:n=>`${n} in the room`,gameOver:'Game over',roundOf:(r,R,n)=>`Round ${r}/${R} · ${n} is drawing`,youDraw:'Draw: ',youDrawing:'Your turn to draw…',youGot:'You got it! Watch the others',youGotShort:'You got it!',mask:n=>`${n} letters`,zhN:n=>n===1?'1 character':`${n} characters`,yourTurn:"It's your turn to draw!",
  me:'me',host:'host',player:'Player',sep:', ',
  sys_find:'Looking for the room…',sys_nohost:"No reply from the host yet. Check the code, or ask the host to keep the page open.",sys_lost:'Connection dropped, reconnecting… (drawing and messages won\'t reach others until it\'s back)',sys_back:'Reconnected',sys_newhost:'The host left, so you are the host now',sys_stepdown:'Another host is running the game, handing over',
  sys_join:n=>`${n} joined`,sys_drleft:'The drawer left, skipping',sys_alone:'Everyone else left, so the game ended',sys_ver:(n,a,b)=>`⚠️ ${n} is on ${a}, you are on ${b}. Different versions won't sync. Everyone please close and reopen the page and check the version number.`,oldVer:'an older version',ok:(n,p)=>`${n} guessed it! +${p}`,close:g=>`'${g}' is close!`}};
 let LANG='zh';try{LANG=localStorage.getItem('dg-lang')||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en')}catch(e){}
+const HELP={
+zh:{rules:`<h3>开局</h3><ul><li>写上名字，一个人点「创建房间」，把 4 个字母的房间号发给大家。</li><li>其他人输入房间号加入；游戏开始后也能中途加入，从 0 分算起。</li><li>房主设置轮数、每轮秒数，也可以加自定义词，然后点「开始游戏」。</li></ul>
+<h3>每一轮</h3><ul><li>轮到你画时，从 3 个词里选一个来画。</li><li>其他人在下面输入答案，<b>中文或英文都算对</b>。</li><li>英文提示：一个字母一条横线，过一段时间会揭开几个字母。</li><li>中文提示：一个字一个田字格，不揭开。</li><li>答案的字数要和提示一样才算对，比如两个格子只认两个字的答案。</li><li>差一个字或一个字母时，只有你会看到「很接近了！」。</li><li>猜对以后，你的顶部会显示中英文答案；你之后发的消息只有画的人和其他猜对的人能看到。</li></ul>
+<h3>计分</h3><ul><li>猜对的人：越早越多，最多约 300 分，最少 50 分。</li><li>画的人：每有一个人猜对 +60 分。</li><li>所有人都猜对，这一轮提前结束。</li><li>只剩一个人时，游戏自动结束并显示排名。</li></ul>
+<h3>小提示</h3><ul><li>房主尽量别锁屏，房主掉线约 20 秒后会自动换人当房主。</li><li>断网或切出去再回来，画会自动补上。</li><li>首页右下角是版本号，大家要一样才能同步。</li></ul>`,
+tools:[['pen','画笔','点一下选中画笔；<b>再点一下</b>可以选粗、中、细。图标右下角的小点是现在的颜色和粗细。'],
+['fill','油漆桶','点被线圈起来的地方，整块涂满颜色。线要画成封闭的，不然颜色会漏出去。'],
+['er','橡皮','点一下选中；<b>再点一下</b>可以选「普通擦除」（划到哪擦到哪）或「整条线删除」（点一下线或色块，整个删掉）。'],
+['txt:撤销','撤销','撤回上一步，包括画线、填色和删除。'],['txt:清空','清空','清空整个画板。'],
+['pal','颜色','黑、白、红、橙、黄、绿、蓝、紫、粉、棕、灰，最后一个彩虹圆点是<b>自定义颜色</b>，可以选任何颜色。']]},
+en:{rules:`<h3>Getting started</h3><ul><li>Enter your name. One person taps <b>Create a room</b> and shares the 4-letter code.</li><li>Everyone else enters the code to join. You can join mid-game too and start at 0 points.</li><li>The host picks rounds and seconds per turn (custom words are optional), then taps <b>Start game</b>.</li></ul>
+<h3>Each turn</h3><ul><li>On your turn, pick one of 3 words and draw it.</li><li>Everyone else types guesses. <b>Chinese or English both count.</b></li><li>English hint: one dash per letter; a few letters get revealed over time.</li><li>Chinese hint: one 田字格 box per character; never revealed.</li><li>A guess must match the hint's length. Two boxes means only a two-character answer counts.</li><li>If you're one letter or character off, you alone see “is close!”.</li><li>Once you get it, the answer shows at the top in both languages, and your later messages are only seen by the drawer and other correct guessers.</li></ul>
+<h3>Scoring</h3><ul><li>Guessers: the faster the better, up to about 300, at least 50.</li><li>Drawer: +60 for every correct guesser.</li><li>The turn ends early once everyone has guessed.</li><li>If only one player is left, the game ends and shows the ranking.</li></ul>
+<h3>Tips</h3><ul><li>The host should keep the screen on. If the host drops for about 20 s, someone else takes over.</li><li>If your network drops or you switch apps, the drawing re-syncs when you're back.</li><li>Check the version number on the home screen: everyone needs the same one.</li></ul>`,
+tools:[['pen','Pen','Tap to select. <b>Tap again</b> to choose thin, medium or thick. The dot on the icon shows your colour and size.'],
+['fill','Paint bucket','Tap inside a closed shape to fill it. If the outline has a gap, the colour leaks out.'],
+['er','Eraser','Tap to select. <b>Tap again</b> to choose <b>Rub out</b> (erase where you drag) or <b>Delete whole line</b> (tap a line or a filled area to remove it).'],
+['txt:Undo','Undo','Takes back the last step: a line, a fill or a deletion.'],['txt:Clear','Clear','Wipes the whole board.'],
+['pal','Colours','Black, white, red, orange, yellow, green, blue, purple, pink, brown and grey. The rainbow dot at the end is a <b>custom colour</b>: pick anything.']]}};
+function helpTab(tab){document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab?'true':'false'));const h=HELP[LANG],body=document.getElementById('helpBody');
+  if(tab==='rules')body.innerHTML=h.rules;
+  else body.innerHTML=h.tools.map(([ic,name,txt])=>{let icon=ic.startsWith('txt:')?`<span class="hic txt">${ic.slice(4)}</span>`:ic==='pal'?`<span class="hic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="url(#hg)"/><defs><linearGradient id="hg"><stop offset="0" stop-color="#e5383b"/><stop offset=".5" stop-color="#ffc800"/><stop offset="1" stop-color="#2b6bff"/></linearGradient></defs></svg></span>`:`<span class="hic">${IC[ic]}</span>`;return `<div class="hrow">${icon}<div><span class="hn">${name}</span>${txt}</div></div>`}).join('');
+  body.scrollTop=0;helpTab.cur=tab}
+document.getElementById('helpBtn').onclick=()=>{document.getElementById('help').hidden=false;helpTab('rules');document.getElementById('helpX').focus()};
+document.getElementById('helpX').onclick=()=>{document.getElementById('help').hidden=true};
+document.getElementById('help').addEventListener('click',e=>{if(e.target.id==='help')e.currentTarget.hidden=true;const b=e.target.closest('[data-tab]');if(b)helpTab(b.dataset.tab)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('help').hidden=true});
 const t=(k,...a)=>{const v=TX[LANG][k];return typeof v==='function'?v(...a):v};
 const $=s=>document.querySelector(s);
 function applyLang(){
@@ -268,10 +324,11 @@ function applyLang(){
   if(!room)$('#hnote').textContent=t('peerFail');
   if(typeof buildTools==='function'&&$('#tools').childElementCount)buildTools();
   if(typeof render==='function')render();
+  if(!document.getElementById('help').hidden)helpTab(helpTab.cur||'rules');
 }
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{LANG=LANG==='zh'?'en':'zh';try{localStorage.setItem('dg-lang',LANG)}catch(e){}applyLang()});
 
-const VER='25';
+const VER='26';
 const RAW="猫,cat/kitty;狗,dog/puppy;兔子/兔,rabbit/bunny;老虎,tiger;狮子,lion;大象,elephant;长颈鹿,giraffe;熊猫,panda;企鹅,penguin;猴子,monkey;蛇,snake;鱼,fish;鲨鱼,shark;鲸鱼/鲸,whale;章鱼,octopus;螃蟹,crab;蝴蝶,butterfly;蜜蜂,bee;蜘蛛,spider;蚂蚁,ant;鸡,chicken;鸭子/鸭,duck;猪,pig;牛,cow;马,horse;羊,sheep/goat;老鼠,mouse/rat;青蛙,frog;乌龟,turtle/tortoise;恐龙,dinosaur;龙,dragon;独角兽,unicorn;熊,bear;狐狸,fox;猫头鹰,owl;蜗牛,snail;苹果,apple;香蕉,banana;西瓜,watermelon;葡萄,grape;草莓,strawberry;菠萝,pineapple;柠檬,lemon;橙子,orange;桃子,peach;樱桃,cherry;胡萝卜,carrot;玉米,corn;蘑菇,mushroom;面包,bread;蛋糕,cake;冰淇淋/冰激凌,ice cream;披萨/比萨,pizza;汉堡/汉堡包,hamburger/burger;热狗,hot dog;薯条,fries/french fries;饺子,dumpling;面条,noodles/noodle;寿司,sushi;鸡蛋/蛋,egg;咖啡,coffee;奶茶,milk tea/bubble tea/boba;牛奶,milk;米饭/饭,rice;月饼,mooncake;筷子,chopsticks;勺子,spoon;叉子,fork;杯子,cup/mug;房子,house;学校,school;医院,hospital;桥,bridge;城堡,castle;灯塔,lighthouse;帐篷,tent;太阳,sun;月亮,moon;星星,star;云,cloud;彩虹,rainbow;雨,rain;雪人,snowman;闪电,lightning;火山,volcano;山,mountain;树,tree;花,flower;仙人掌,cactus;岛,island;海滩/沙滩,beach;汽车/车,car;公交车/巴士,bus;火车,train;飞机,airplane/plane;直升机,helicopter;船,boat/ship;自行车,bicycle/bike;火箭,rocket;潜水艇/潜艇,submarine;手机,phone/cellphone;电脑,computer/laptop;电视,tv/television;相机/照相机,camera;耳机,headphones;钟/时钟,clock;眼镜,glasses;帽子,hat;鞋子/鞋,shoe;雨伞/伞,umbrella;书,book;铅笔,pencil;剪刀,scissors;钥匙,key;门,door;窗户,window;床,bed;椅子,chair;桌子,table/desk;灯泡,light bulb;蜡烛,candle;礼物,gift/present;气球,balloon;风筝,kite;吉他,guitar;钢琴,piano;鼓,drum;足球,soccer/football;篮球,basketball;游泳,swimming/swim;跳舞,dance/dancing;睡觉,sleep/sleeping;哭,cry/crying;眼睛,eye;鼻子,nose;耳朵,ear;手,hand;脚,foot;牙齿/牙,tooth/teeth;心,heart;骨头,bone;鬼,ghost;机器人,robot;外星人,alien;海盗,pirate;国王,king;公主,princess;医生,doctor;警察,police;厨师,chef/cook;宇航员,astronaut;雪花,snowflake;圣诞树,christmas tree;南瓜,pumpkin;烟花,fireworks/firework;地球,earth/globe;钻石,diamond;皇冠,crown;剑,sword;锤子,hammer;牙刷,toothbrush;镜子,mirror;沙发,sofa/couch;冰箱,fridge/refrigerator;马桶,toilet;浴缸,bathtub";
 const parseW=s=>{const [z,e]=s.split(/[,，]/).map(x=>(x||'').trim());if(!z||!e)return null;let zh=z.split('/').map(x=>x.trim()).filter(Boolean);const n=[...(zh[0]||'')].length;zh=zh.filter(x=>[...x].length===n);let en=e.split('/').map(x=>x.trim()).filter(Boolean);const L=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'').length,m=L(en[0]||'');en=en.filter(x=>L(x)===m);return zh.length&&en.length?{zh,en}:null};
 const WORDS=RAW.split(';').map(parseW).filter(Boolean);
@@ -286,7 +343,7 @@ const lev1=(a,b)=>{a=[...a];b=[...b];if(Math.abs(a.length-b.length)>1)return fal
   return d+(a.length-i)+(b.length-j)===1};
 const isClose=(g,w)=>{g=norm(g);if(!g||!w)return false;
   return w.zh.some(z=>{z=norm(z);return [...z].length>=2&&lev1(g,z)})||w.en.some(e=>{e=norm(e);return e.length>=3&&lev1(g,e)})};
-const COLORS=['#1d1a2f','#ffffff','#ff5a36','#ffb000','#11a36a','#2b6bff','#8a4dff','#ff6fb5','#8b5a2b','#9aa0a6'];
+const COLORS=['#1d1a2f','#ffffff','#e5383b','#ff8a00','#ffc800','#11a36a','#2b6bff','#8a4dff','#ff6fb5','#8b5a2b','#9aa0a6'];
 const SIZES=[4,10,22];
 
 let room=typeof mqtt==='object'||typeof mqtt==='function'?{}:null,R=null,me=null,myName='',code='',S=null,H=null,myWord=null,myChoices=null,localEnd=0,lastTurn=-1;
@@ -544,10 +601,13 @@ const IC={
  pen:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 7l3.5 3.5" stroke="currentColor" stroke-width="2"/></svg>',
  fill:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L10.5 4.5l7 7-6 6a1.4 1.4 0 0 1-2 0l-6-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10.5 4.5L8 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 11.5h13" stroke="currentColor" stroke-width="2"/><path d="M20 14.5s2 2.6 2 4a2 2 0 0 1-4 0c0-1.4 2-4 2-4z" fill="currentColor"/></svg>',
  er:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 15.5l9-9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L12 19H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 11l5 5M12 19h8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'};
+let customC='#40e0d0';
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='custC'&&/^#[0-9a-f]{6}$/i.test(e.target.value)){customC=e.target.value.toLowerCase();tool.c=customC;if(tool.m==='er')tool.m='pen';paintTools()}});
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.cust');if(c&&!COLORS.includes(tool.c)===false){tool.c=customC;if(tool.m==='er')tool.m='pen';paintTools()}});
 const DEF_TOOL=()=>({c:COLORS[0],w:SIZES[1],m:'pen',em:'px'});
 function buildTools(){
   const tl=$('#tools');
-  tl.innerHTML=`<div class="trow">${COLORS.map((c,i)=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="${t('color')} ${i+1}"></button>`).join('')}</div>`+
+  tl.innerHTML=`<div class="trow pal">${COLORS.map((c,i)=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="${t('color')} ${i+1}"></button>`).join('')}<label class="sw cust" aria-label="${t('custom')}"><input type="color" id="custC" value="${customC}"><span></span></label></div>`+
    `<div class="trow" style="position:relative"><button class="tb ic" data-m="pen" aria-label="${t('pen')}">${IC.pen}<i class="dot"></i></button>`+
    `<button class="tb ic" data-m="fill" aria-label="${t('fill')}">${IC.fill}</button><button class="tb ic" data-m="er" aria-label="${t('eraser')}">${IC.er}</button>`+
    `<span class="tsp"></span><button class="tb" data-a="undo">${t('undo')}</button><button class="tb" data-a="clear">${t('clear')}</button>`+
@@ -564,7 +624,8 @@ function buildTools(){
     else if(canDraw()&&b.dataset.a==='clear'){flush();cur=null;strokes=[];hist=[];redraw();R.emit('dr',{clear:1})}
     paintTools()};paintTools()}
 document.addEventListener('pointerdown',e=>{const pop=$('#szpop'),ep=$('#erpop');if(pop&&!pop.hidden&&!e.target.closest('#szpop,[data-m=pen]'))pop.hidden=true;if(ep&&!ep.hidden&&!e.target.closest('#erpop,[data-m=er]'))ep.hidden=true});
-function paintTools(){document.querySelectorAll('#tools .sw').forEach(b=>b.classList.toggle('on',tool.m!=='er'&&b.dataset.c===tool.c));
+function paintTools(){document.querySelectorAll('#tools .sw[data-c]').forEach(b=>b.classList.toggle('on',tool.m!=='er'&&b.dataset.c===tool.c));
+  const cu=document.querySelector('#tools .cust');if(cu){cu.style.setProperty('--cc',customC);cu.classList.toggle('on',tool.m!=='er'&&!COLORS.includes(tool.c))}
   document.querySelectorAll('#tools [data-w]').forEach(b=>{b.classList.toggle('on',+b.dataset.w===tool.w);b.querySelector('i').style.background=tool.c});
   document.querySelectorAll('#tools [data-m]').forEach(b=>b.classList.toggle('on',tool.m===b.dataset.m));
   document.querySelectorAll('#tools [data-em]').forEach(b=>b.classList.toggle('on',tool.em===b.dataset.em));
