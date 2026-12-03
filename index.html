@@ -86,6 +86,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:2.5px solid var(--li
 .chat .ok{color:var(--ok);font-weight:700}
 .chat .sys{color:var(--mute);font-size:14px}
 .chat .pv{color:var(--blue)}
+.chat .close{color:#e07b00;font-weight:700}
 form.say{display:flex;gap:8px}
 form.say input{flex:1}
 @media(min-width:900px){#game{max-width:1100px;grid-template-columns:minmax(0,1fr) 340px}
@@ -115,7 +116,7 @@ form.say input{flex:1}
     <div class="row"><input id="cd" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off"><button id="jn" data-t="join"></button></div>
     <div class="err" id="herr"></div>
     <div class="note" id="hnote" data-t="homeNote"></div>
-    <div class="note" style="text-align:right;opacity:.7">v12</div>
+    <div class="note" style="text-align:right;opacity:.7">v13</div>
   </div>
 </section>
 
@@ -166,7 +167,7 @@ zh:{title:'你画我猜 <b>×</b> Draw',tagline:'同一个词有中文也有英�
  inRoom:n=>`${n} 人在房间`,gameOver:'游戏结束',roundOf:(r,R,n)=>`第 ${r}/${R} 轮 · ${n} 在画`,youDraw:'你来画：',youDrawing:'你来画…',youGot:'你猜对了！看别人猜',mask:n=>`${n} 个字母`,yourTurn:'轮到你画了！',
  me:'我',host:'房主',player:'玩家',sep:'、',
  sys_find:'正在找房间…',sys_nohost:'还没收到房主的消息：检查房间号，或者让房主保持页面打开。',sys_lost:'网络断了，正在重连…（这期间画的和发的消息别人收不到）',sys_back:'已重新连上',sys_newhost:'原房主离开了，你现在是房主',sys_stepdown:'已有别人在当房主，你改为普通玩家',
- sys_join:n=>`${n} 加入了`,sys_drleft:'画画的人离开了，跳过',ok:(n,p)=>`${n} 猜对了！+${p}`},
+ sys_join:n=>`${n} 加入了`,sys_drleft:'画画的人离开了，跳过',ok:(n,p)=>`${n} 猜对了！+${p}`,close:g=>`「${g}」很接近了！`},
 en:{title:'Draw <b>&amp;</b> Guess',tagline:'Every word has a Chinese and an English answer. Guess right in either language to score.',nameLbl:'Your name',namePh:'e.g. Claire',create:'Create a room',codeLbl:"Or enter a friend's room code",join:'Join',
  homeNote:'Friends open the same link and enter your room code to play. Best with 3+ people.',errName:'Enter a name first',errCode:'Room codes are 4 letters',connecting:'Connecting…',notFound:"Room not found. Check the code and make sure the host's page is open",netErr:"Couldn't connect. Check your network and try again",peerFail:"The multiplayer library didn't load. Check your connection and refresh.",
  quit:'Leave',roomCode:'Room code',copy:'Copy code',copied:'Copied',players:'Players: ',rounds:'Rounds',secs:'Seconds per turn',customPh:'Custom words (optional), one per line: 中文,english\ne.g. 奶茶,bubble tea',onlyCustom:'Only use my custom words',
@@ -175,7 +176,7 @@ en:{title:'Draw <b>&amp;</b> Guess',tagline:'Every word has a Chinese and an Eng
  inRoom:n=>`${n} in the room`,gameOver:'Game over',roundOf:(r,R,n)=>`Round ${r}/${R} · ${n} is drawing`,youDraw:'Draw: ',youDrawing:'Your turn to draw…',youGot:'You got it! Watch the others',mask:n=>`${n} letters`,yourTurn:"It's your turn to draw!",
  me:'me',host:'host',player:'Player',sep:', ',
  sys_find:'Looking for the room…',sys_nohost:"No reply from the host yet. Check the code, or ask the host to keep the page open.",sys_lost:'Connection dropped, reconnecting… (drawing and messages won\'t reach others until it\'s back)',sys_back:'Reconnected',sys_newhost:'The host left, so you are the host now',sys_stepdown:'Another host is running the game, handing over',
- sys_join:n=>`${n} joined`,sys_drleft:'The drawer left, skipping',ok:(n,p)=>`${n} guessed it! +${p}`}};
+ sys_join:n=>`${n} joined`,sys_drleft:'The drawer left, skipping',ok:(n,p)=>`${n} guessed it! +${p}`,close:g=>`'${g}' is close!`}};
 let LANG='zh';try{LANG=localStorage.getItem('dg-lang')||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en')}catch(e){}
 const t=(k,...a)=>{const v=TX[LANG][k];return typeof v==='function'?v(...a):v};
 const $=s=>document.querySelector(s);
@@ -197,6 +198,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const norm=s=>String(s).toLowerCase().normalize('NFKC').replace(/[\s\-_'’.,!?！？。，、·~]/g,'');
 const isMatch=(g,w)=>{g=norm(g);if(!g||!w)return false;if(w.zh.some(z=>norm(z)===g))return true;return w.en.some(e=>norm(e)===g)};
 const TZ='<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="2" fill="#fff" stroke="#e5484d" stroke-width="2"/><path d="M15 2V28M2 15H28" stroke="#e5484d" stroke-width="1" stroke-dasharray="2.5 2.5"/></svg>';
+const lev1=(a,b)=>{a=[...a];b=[...b];if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;
+  while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++d>1)return false;
+    if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}
+  return d+(a.length-i)+(b.length-j)===1};
+const isClose=(g,w)=>{g=norm(g);if(!g||!w)return false;
+  return w.zh.some(z=>{z=norm(z);return [...z].length>=2&&lev1(g,z)})||w.en.some(e=>{e=norm(e);return e.length>=3&&lev1(g,e)})};
 const COLORS=['#1d1a2f','#ff5a36','#ffb000','#11a36a','#2b6bff','#8a4dff','#ff6fb5','#8b5a2b','#9aa0a6'];
 const SIZES=[4,10,22];
 
@@ -312,6 +319,7 @@ function onChat(m){if(!S||m.peer!==S.host)return;const d=m.data||{};if(Array.isA
   const div=document.createElement('div');
   if(d.k==='sys'){div.className='sys';const a=Array.isArray(d.a)?d.a.map(String):[];div.textContent=d.c==='join'?t('sys_join',a[0]||''):d.c==='drleft'?t('sys_drleft'):''}
   else if(d.k==='ok'){div.className='ok';div.textContent=t('ok',String(d.n||''),+d.p||0)}
+  else if(d.k==='close'){div.className='close';div.textContent=t('close',String(d.t||''))}
   else{const n=document.createElement('span');n.className='n';n.textContent=String(d.n||'')+': ';div.append(n,document.createTextNode(String(d.t||'')));if(d.to)div.classList.add('pv')}
   if(div.textContent)addLine(div)}
 function sys(txt){const div=document.createElement('div');div.className='sys';div.textContent=txt;addLine(div)}
@@ -329,6 +337,7 @@ function onGuess(m){
     if(S.players.filter(p=>p.id!==S.drawer&&!p.off).every(p=>S.got.includes(p.id)))endTurn();else send();return}
   if(solved){if(isMatch(g,H.word))return;chat({n:pl.name,t:g,to:[S.drawer,...S.got]});return}
   chat({n:pl.name,t:g});
+  if(S.phase==='draw'&&m.peer!==S.drawer&&isClose(g,H.word))chat({k:'close',t:g,to:[m.peer]});
 }
 function onCtl(m){if(!isHost())return;const d=m.data||{};
   if(d.a==='pick'&&S.phase==='choose'&&m.peer===S.drawer&&H.choices&&H.choices[d.i])startDraw(H.choices[d.i])}
