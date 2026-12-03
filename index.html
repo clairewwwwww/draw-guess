@@ -111,6 +111,7 @@ form.say input{flex:1}
     <div class="row"><input id="cd" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off"><button id="jn" data-t="join"></button></div>
     <div class="err" id="herr"></div>
     <div class="note" id="hnote" data-t="homeNote"></div>
+    <div class="note" style="text-align:right;opacity:.7">v4</div>
   </div>
 </section>
 
@@ -226,7 +227,7 @@ function makeRoom(code){
       leave(){closed=true;try{client.publish(base+'h',JSON.stringify({id:myId,bye:1}));client.end()}catch(e){}return Promise.resolve()}};
     const to=setTimeout(()=>{if(!done){closed=true;try{client.end(true)}catch(e){}rej(new Error('net'))}},12000);
     client.on('connect',()=>{warned=false;client.subscribe(base+'#',{qos:0},err=>{if(err||done){hb();return}done=true;clearTimeout(to);recompute();hb();res(api)})});
-    client.on('message',(topic,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}if(!m||typeof m!=='object')return;
+    client.on('message',(topic,buf)=>{let m;try{m=JSON.parse(typeof buf==='string'?buf:new TextDecoder().decode(buf))}catch(e){return}if(!m||typeof m!=='object')return;
       const sub=topic.slice(base.length);
       if(sub==='h'&&typeof m.id==='string'&&m.id!==myId){if(m.bye)seen.delete(m.id);else seen.set(m.id,{p:m.p&&typeof m.p==='object'?m.p:{},at:Date.now()});recompute()}
       else if(sub==='m'&&typeof m.p==='string'&&typeof m.t==='string'){if(m.p!==myId)touch(m.p);fire(m.t,m.d,m.p)}});
