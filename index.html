@@ -115,7 +115,7 @@ form.say input{flex:1}
     <div class="row"><input id="cd" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off"><button id="jn" data-t="join"></button></div>
     <div class="err" id="herr"></div>
     <div class="note" id="hnote" data-t="homeNote"></div>
-    <div class="note" style="text-align:right;opacity:.7">v10</div>
+    <div class="note" style="text-align:right;opacity:.7">v12</div>
   </div>
 </section>
 
@@ -191,11 +191,11 @@ function applyLang(){
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{LANG=LANG==='zh'?'en':'zh';try{localStorage.setItem('dg-lang',LANG)}catch(e){}applyLang()});
 
 const RAW="猫,cat/kitty;狗,dog/puppy;兔子/兔,rabbit/bunny;老虎,tiger;狮子,lion;大象,elephant;长颈鹿,giraffe;熊猫,panda;企鹅,penguin;猴子,monkey;蛇,snake;鱼,fish;鲨鱼,shark;鲸鱼/鲸,whale;章鱼,octopus;螃蟹,crab;蝴蝶,butterfly;蜜蜂,bee;蜘蛛,spider;蚂蚁,ant;鸡,chicken;鸭子/鸭,duck;猪,pig;牛,cow;马,horse;羊,sheep/goat;老鼠,mouse/rat;青蛙,frog;乌龟,turtle/tortoise;恐龙,dinosaur;龙,dragon;独角兽,unicorn;熊,bear;狐狸,fox;猫头鹰,owl;蜗牛,snail;苹果,apple;香蕉,banana;西瓜,watermelon;葡萄,grape;草莓,strawberry;菠萝,pineapple;柠檬,lemon;橙子,orange;桃子,peach;樱桃,cherry;胡萝卜,carrot;玉米,corn;蘑菇,mushroom;面包,bread;蛋糕,cake;冰淇淋/冰激凌,ice cream;披萨/比萨,pizza;汉堡/汉堡包,hamburger/burger;热狗,hot dog;薯条,fries/french fries;饺子,dumpling;面条,noodles/noodle;寿司,sushi;鸡蛋/蛋,egg;咖啡,coffee;奶茶,milk tea/bubble tea/boba;牛奶,milk;米饭/饭,rice;月饼,mooncake;筷子,chopsticks;勺子,spoon;叉子,fork;杯子,cup/mug;房子,house;学校,school;医院,hospital;桥,bridge;城堡,castle;灯塔,lighthouse;帐篷,tent;太阳,sun;月亮,moon;星星,star;云,cloud;彩虹,rainbow;雨,rain;雪人,snowman;闪电,lightning;火山,volcano;山,mountain;树,tree;花,flower;仙人掌,cactus;岛,island;海滩/沙滩,beach;汽车/车,car;公交车/巴士,bus;火车,train;飞机,airplane/plane;直升机,helicopter;船,boat/ship;自行车,bicycle/bike;火箭,rocket;潜水艇/潜艇,submarine;手机,phone/cellphone;电脑,computer/laptop;电视,tv/television;相机/照相机,camera;耳机,headphones;钟/时钟,clock;眼镜,glasses;帽子,hat;鞋子/鞋,shoe;雨伞/伞,umbrella;书,book;铅笔,pencil;剪刀,scissors;钥匙,key;门,door;窗户,window;床,bed;椅子,chair;桌子,table/desk;灯泡,light bulb;蜡烛,candle;礼物,gift/present;气球,balloon;风筝,kite;吉他,guitar;钢琴,piano;鼓,drum;足球,soccer/football;篮球,basketball;游泳,swimming/swim;跳舞,dance/dancing;睡觉,sleep/sleeping;哭,cry/crying;眼睛,eye;鼻子,nose;耳朵,ear;手,hand;脚,foot;牙齿/牙,tooth/teeth;心,heart;骨头,bone;鬼,ghost;机器人,robot;外星人,alien;海盗,pirate;国王,king;公主,princess;医生,doctor;警察,police;厨师,chef/cook;宇航员,astronaut;雪花,snowflake;圣诞树,christmas tree;南瓜,pumpkin;烟花,fireworks/firework;地球,earth/globe;钻石,diamond;皇冠,crown;剑,sword;锤子,hammer;牙刷,toothbrush;镜子,mirror;沙发,sofa/couch;冰箱,fridge/refrigerator;马桶,toilet;浴缸,bathtub";
-const parseW=s=>{const [z,e]=s.split(/[,，]/).map(x=>(x||'').trim());return z&&e?{zh:z.split('/').map(x=>x.trim()).filter(Boolean),en:e.split('/').map(x=>x.trim()).filter(Boolean)}:null};
+const parseW=s=>{const [z,e]=s.split(/[,，]/).map(x=>(x||'').trim());if(!z||!e)return null;let zh=z.split('/').map(x=>x.trim()).filter(Boolean);const n=[...(zh[0]||'')].length;zh=zh.filter(x=>[...x].length===n);let en=e.split('/').map(x=>x.trim()).filter(Boolean);const L=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'').length,m=L(en[0]||'');en=en.filter(x=>L(x)===m);return zh.length&&en.length?{zh,en}:null};
 const WORDS=RAW.split(';').map(parseW).filter(Boolean);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFKC').replace(/[\s\-_'’.,!?！？。，、·~]/g,'');
-const isMatch=(g,w)=>{g=norm(g);if(!g||!w)return false;if(w.zh.some(z=>norm(z)===g))return true;return w.en.some(e=>{e=norm(e);return g===e||g===e+'s'||g===e+'es'||g+'s'===e})};
+const isMatch=(g,w)=>{g=norm(g);if(!g||!w)return false;if(w.zh.some(z=>norm(z)===g))return true;return w.en.some(e=>norm(e)===g)};
 const TZ='<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="2" fill="#fff" stroke="#e5484d" stroke-width="2"/><path d="M15 2V28M2 15H28" stroke="#e5484d" stroke-width="1" stroke-dasharray="2.5 2.5"/></svg>';
 const COLORS=['#1d1a2f','#ff5a36','#ffb000','#11a36a','#2b6bff','#8a4dff','#ff6fb5','#8b5a2b','#9aa0a6'];
 const SIZES=[4,10,22];
@@ -359,9 +359,10 @@ setInterval(()=>{
   if(!R||!isHost())return;const now=Date.now();
   if(S.phase==='choose'&&now>=H.endAt)startDraw(H.choices[0]);
   else if(S.phase==='draw'){
-    const frac=(H.endAt-now)/(S.time*1000),e=H.word.en[0];
-    const want=frac<.25?2:frac<.5?1:0;
-    if(H.rev.length<want&&e.replace(/ /g,'').length>3){const idx=[...e].map((c,i)=>i).filter(i=>/[a-z]/i.test(e[i])&&!H.rev.includes(i));if(idx.length>1){H.rev.push(idx[Math.random()*idx.length|0]);S.mask.en=mask();send()}}
+    const el=1-(H.endAt-now)/(S.time*1000),e=H.word.en[0],n=e.replace(/[^a-z]/gi,'').length;
+    const maxH=n<=2?0:Math.min(4,Math.max(1,Math.floor(n/3)),n-2);
+    let want=0;for(let k=1;k<=maxH;k++)if(el>=0.3+0.6*(k-1)/maxH)want=k;
+    if(H.rev.length<want){const idx=[...e].map((c,i)=>i).filter(i=>/[a-z]/i.test(e[i])&&!H.rev.includes(i));if(idx.length>1){H.rev.push(idx[Math.random()*idx.length|0]);S.mask.en=mask();send()}}
     if(now>=H.endAt)endTurn();
   }else if(S.phase==='reveal'&&now>=H.endAt)nextTurn();
   if(now-lastSend>(S.phase==='lobby'||S.phase==='end'?3000:1500)){send();secret()}
